@@ -1,0 +1,48 @@
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+/auth.json
+/storage/*.key
+
+# Laravel & Dependencies
+/vendor
+/node_modules
+/public/build
+/public/hot
+/public/storage
+/storage/pail
+
+# Database & Backup Files
+*.sql
+*.sql.gz
+*.sqlite
+*.sqlite3
+*.bak
+*.backup
+*.zip
+*.rar
+*.7z
+/backups
+/backup
+
+# Logs & Cache
+*.log
+.phpunit.result.cache
+/.phpunit.cache
+.phpactor.json
+
+# IDE & Editor
+/.fleet
+/.idea
+/.nova
+/.vscode
+/.zed
+
+# Operating System
+.DS_Store
+Thumbs.db
+
+# Laravel Homestead
+Homestead.json
+Homestead.yaml
