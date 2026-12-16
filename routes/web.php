@@ -12,30 +12,28 @@ use App\Http\Controllers\AdminRegistrationController;
 // Public Workshop Images
 Route::get('/storage/workshops/{filename}', function (string $filename) {
 
-    abort_unless(
-        preg_match('/^[a-zA-Z0-9_-]+\.(jpg|jpeg|png|webp)$/i', $filename),
-        404
-    );
-
     $path = 'workshops/' . $filename;
 
-    abort_unless(Storage::disk('public')->exists($path), 404);
+    $disk = Storage::disk('public');
 
-    return Storage::disk('public')->response($path);
+    // Priority 1: Persistent Storage
+    if ($disk->exists($path)) {
+        return $disk->response($path);
+    }
 
-})->name('workshop.image');
+    // Priority 2: Default Workshop Posters
+    $fallbackPath = storage_path('app/public/' . $path);
 
-    // Public Workshop Images
-Route::get('/storage/workshops/{filename}', function (string $filename) {
+    if (is_file($fallbackPath) && is_readable($fallbackPath)) {
+        return response()->file($fallbackPath);
+    }
 
-    $path = 'workshops/' . $filename;
-
-    abort_unless(Storage::disk('public')->exists($path), 404);
-
-    return Storage::disk('public')->response($path);
+    // Image Not Found
+    abort(404);
 
 })->where('filename', '[A-Za-z0-9_-]+\.(jpg|jpeg|png|webp)')
   ->name('workshop.image');
+
 
 // Public Routes
 Route::get('/', [PublicController::class, 'index'])
@@ -43,6 +41,7 @@ Route::get('/', [PublicController::class, 'index'])
 
 Route::get('/workshop/{workshop}', [PublicController::class, 'show'])
     ->name('workshop.detail');
+
 
 // Workshop Registration
 Route::get('/workshop/{workshop}/register',
@@ -58,6 +57,7 @@ Route::get('/registration/success',
     [RegistrationController::class, 'success'])
     ->name('registration.success');
 
+
 // Guest Routes
 Route::middleware('guest')->group(function () {
 
@@ -70,12 +70,14 @@ Route::middleware('guest')->group(function () {
 
 });
 
+
 // Admin Routes
 Route::middleware('auth')
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {
 
+        // Dashboard
         Route::get('/dashboard', [DashboardController::class, 'index'])
             ->name('dashboard');
 
@@ -103,6 +105,7 @@ Route::middleware('auth')
         ]);
 
     });
+
 
 // Logout Route
 Route::post('/logout', [AuthController::class, 'logout'])
