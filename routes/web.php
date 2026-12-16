@@ -1,12 +1,41 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\WorkshopController;
 use App\Http\Controllers\PublicController;
 use App\Http\Controllers\RegistrationController;
 use App\Http\Controllers\AdminRegistrationController;
+
+// Public Workshop Images
+Route::get('/storage/workshops/{filename}', function (string $filename) {
+
+    abort_unless(
+        preg_match('/^[a-zA-Z0-9_-]+\.(jpg|jpeg|png|webp)$/i', $filename),
+        404
+    );
+
+    $path = 'workshops/' . $filename;
+
+    abort_unless(Storage::disk('public')->exists($path), 404);
+
+    return Storage::disk('public')->response($path);
+
+})->name('workshop.image');
+
+    // Public Workshop Images
+Route::get('/storage/workshops/{filename}', function (string $filename) {
+
+    $path = 'workshops/' . $filename;
+
+    abort_unless(Storage::disk('public')->exists($path), 404);
+
+    return Storage::disk('public')->response($path);
+
+})->where('filename', '[A-Za-z0-9_-]+\.(jpg|jpeg|png|webp)')
+  ->name('workshop.image');
 
 // Public Routes
 Route::get('/', [PublicController::class, 'index'])
@@ -51,7 +80,8 @@ Route::middleware('auth')
             ->name('dashboard');
 
         // Export PDF Workshop
-        Route::get('/workshops/export-pdf', [WorkshopController::class, 'exportPdf'])
+        Route::get('/workshops/export-pdf',
+            [WorkshopController::class, 'exportPdf'])
             ->name('workshops.export-pdf');
 
         // CRUD Workshop
@@ -73,7 +103,7 @@ Route::middleware('auth')
         ]);
 
     });
-    
+
 // Logout Route
 Route::post('/logout', [AuthController::class, 'logout'])
     ->middleware('auth')
