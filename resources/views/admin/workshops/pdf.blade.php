@@ -414,24 +414,46 @@
 
                     <td class="text-center">
 
-                        @php
-                            $imagePath = storage_path(
-                                'app/public/' . $workshop->gambar
-                            );
-                        @endphp
+    @php
+        $disk = \Illuminate\Support\Facades\Storage::disk('public');
 
-                        @if(is_file($imagePath))
+        $imageSrc = null;
 
-                            <img src="{{ $imagePath }}"
-                                 class="poster"
-                                 alt="Poster">
+        if (!empty($workshop->gambar)) {
 
-                        @else
+            $imagePath = $disk->path($workshop->gambar);
 
-                            Tidak tersedia
+            if (is_file($imagePath) && is_readable($imagePath)) {
 
-                        @endif
+                $imageInfo = getimagesize($imagePath);
 
+                $allowedTypes = [
+                    'image/jpeg',
+                    'image/png',
+                    'image/webp',
+                ];
+
+                if ($imageInfo && in_array($imageInfo['mime'], $allowedTypes, true)) {
+
+                    $imageSrc = 'data:' . $imageInfo['mime'] . ';base64,' .
+                        base64_encode(file_get_contents($imagePath));
+
+                }
+            }
+        }
+    @endphp
+
+    @if($imageSrc)
+
+        <img src="{{ $imageSrc }}"
+             class="poster"
+             alt="Poster">
+
+    @else
+
+        Tidak tersedia
+
+    @endif
                     </td>
 
                     <td class="theme">
